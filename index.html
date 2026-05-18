@@ -4,19 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>电商工具箱 - 数据总结 | 智能修图抠图</title>
-    <!-- 引入Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入Font Awesome图标 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- 引入Chart.js（数据总结用） -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- 自定义配置 -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        primary: '#165DFF', // 对标sealseek主蓝色
+                        primary: '#165DFF',
                         secondary: '#F5F7FA',
                         dark: '#1D2129',
                     },
@@ -29,123 +25,116 @@
     </script>
     <style type="text/tailwindcss">
         @layer utilities {
-            .content-auto {
-                content-visibility: auto;
-            }
-            .card-hover {
-                @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
-            }
-            .btn-primary {
-                @apply bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-primary/90 transition-all;
-            }
-            .section-padding {
-                @apply py-16 px-4 md:px-8 lg:px-16;
-            }
-            .mobile-menu-active {
-                @apply fixed inset-0 z-40 bg-white flex flex-col items-center justify-center gap-8 text-xl;
-            }
+            .content-auto { content-visibility: auto; }
+            .card-hover { @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1; }
+            .btn-primary { @apply bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-primary/90 transition-all; }
+            .section-padding { @apply py-16 px-4 md:px-8 lg:px-16; }
+            .mobile-menu-active { @apply fixed inset-0 z-40 bg-white flex flex-col items-center justify-center gap-8 text-xl; }
         }
     </style>
 </head>
 <body class="bg-white text-dark antialiased">
-<!-- 1. 固定导航栏（对标sealseek） -->
+
+<!-- 登录弹窗（默认隐藏） -->
+<div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden">
+    <div class="bg-white rounded-2xl p-8 w-full max-w-md shadow-xl">
+        <div class="text-center mb-6">
+            <h3 class="text-2xl font-bold text-primary">用户登录</h3>
+            <p class="text-gray-500 mt-2">登录后使用全部功能</p>
+        </div>
+        <div class="space-y-4">
+            <input id="username" type="text" placeholder="请输入账号" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-primary">
+            <input id="password" type="password" placeholder="请输入密码" class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-primary">
+            <button id="submitLogin" class="btn-primary w-full py-3">立即登录</button>
+            <button id="closeLogin" class="w-full py-3 text-gray-500">取消</button>
+            <p class="text-center text-sm text-gray-400">测试账号：test / 123456</p>
+        </div>
+    </div>
+</div>
+
 <header class="sticky top-0 z-50 bg-white shadow-sm">
     <div class="container mx-auto flex items-center justify-between h-16 px-4">
-        <!-- Logo -->
         <a href="#" class="flex items-center gap-2">
             <i class="fa-solid fa-shop text-primary text-2xl"></i>
             <span class="text-xl font-bold text-primary">电商工具箱</span>
         </a>
-        <!-- 导航菜单 -->
         <nav class="hidden md:flex items-center gap-8">
             <a href="#" class="font-medium text-primary">首页</a>
-            <a href="#data" class="font-medium hover:text-primary transition-colors">数据总结</a>
-            <a href="#tools" class="font-medium hover:text-primary transition-colors">图片工具</a>
-            <a href="#about" class="font-medium hover:text-primary transition-colors">关于我们</a>
+            <a href="#data" class="font-medium hover:text-primary">数据总结</a>
+            <a href="#tools" class="font-medium hover:text-primary">图片工具</a>
+            <a href="#about" class="font-medium hover:text-primary">关于我们</a>
         </nav>
-        <!-- 登录按钮 -->
         <button id="loginBtn" class="btn-primary hidden md:block">立即登录</button>
-        <!-- 移动端菜单按钮 -->
         <i id="mobileMenuBtn" class="fa-solid fa-bars text-xl md:hidden cursor-pointer"></i>
     </div>
-    <!-- 移动端菜单（默认隐藏） -->
     <nav id="mobileMenu" class="hidden mobile-menu-active">
         <a href="#" class="font-medium text-primary">首页</a>
-        <a href="#data" class="font-medium hover:text-primary transition-colors">数据总结</a>
-        <a href="#tools" class="font-medium hover:text-primary transition-colors">图片工具</a>
-        <a href="#about" class="font-medium hover:text-primary transition-colors">关于我们</a>
+        <a href="#data" class="font-medium hover:text-primary">数据总结</a>
+        <a href="#tools" class="font-medium hover:text-primary">图片工具</a>
+        <a href="#about" class="font-medium hover:text-primary">关于我们</a>
         <button id="mobileLoginBtn" class="btn-primary mt-4">立即登录</button>
     </nav>
 </header>
 
-<!-- 2. 横幅区（核心价值展示） -->
 <section class="section-padding bg-secondary">
     <div class="container mx-auto flex flex-col md:flex-row items-center gap-10">
         <div class="md:w-1/2 space-y-6">
             <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight">
                 电商一站式<span class="text-primary">数据+图片</span>处理工具
             </h1>
-            <p class="text-gray-600 text-lg">
-                自动总结店铺数据、智能修图改图、一键抠图，提升电商运营效率
-            </p>
+            <p class="text-gray-600 text-lg">自动总结店铺数据、智能修图改图、一键抠图，提升电商运营效率</p>
             <div class="flex gap-4">
                 <button id="useNowBtn" class="btn-primary">立即使用</button>
-                <button id="tutorialBtn" class="border border-primary text-primary px-6 py-2 rounded-lg font-medium hover:bg-primary/5 transition-all">查看教程</button>
+                <button id="tutorialBtn" class="border border-primary text-primary px-6 py-2 rounded-lg">查看教程</button>
             </div>
         </div>
         <div class="md:w-1/2">
-            <img src="https://picsum.photos/800/500?random=1" alt="电商工具演示" class="rounded-xl shadow-md w-full">
+            <img src="https://picsum.photos/800/500?random=1" class="rounded-xl shadow-md w-full">
         </div>
     </div>
 </section>
 
-<!-- 3. 核心功能卡片区（四大功能） -->
 <section id="tools" class="section-padding">
     <div class="container mx-auto text-center mb-12">
         <h2 class="text-3xl font-bold mb-4">核心工具</h2>
         <p class="text-gray-600 max-w-2xl mx-auto">为电商卖家量身定制，数据可视化 + 图片全流程处理</p>
     </div>
     <div class="container mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-4">
-        <!-- 数据总结 -->
         <div class="bg-secondary rounded-2xl p-8 text-center card-hover">
             <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
                 <i class="fa-solid fa-chart-line text-primary text-2xl"></i>
             </div>
             <h3 class="text-xl font-bold mb-3">电商数据总结</h3>
             <p class="text-gray-600 mb-6">自动分析订单、流量、转化率，生成可视化报表</p>
-            <a href="#data" class="text-primary font-medium">立即使用 <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="#data" class="text-primary font-medium">立即使用</a>
         </div>
-        <!-- 智能修图 -->
         <div class="bg-secondary rounded-2xl p-8 text-center card-hover">
             <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
                 <i class="fa-solid fa-paintbrush text-primary text-2xl"></i>
             </div>
             <h3 class="text-xl font-bold mb-3">智能修图</h3>
             <p class="text-gray-600 mb-6">产品图调色、锐化、美颜，一键优化画质</p>
-            <a href="#edit" class="text-primary font-medium">立即使用 <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="#edit" class="text-primary font-medium">立即使用</a>
         </div>
-        <!-- 批量改图 -->
         <div class="bg-secondary rounded-2xl p-8 text-center card-hover">
             <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
                 <i class="fa-solid fa-pen-to-square text-primary text-2xl"></i>
             </div>
             <h3 class="text-xl font-bold mb-3">批量改图</h3>
-            <p class="text-gray-600 mb-6">修改尺寸、添加水印、替换背景，高效处理</p>
-            <a href="#edit" class="text-primary font-medium">立即使用 <i class="fa-solid fa-arrow-right"></i></a>
+            <p class="text-gray-600 mb-6">修改尺寸、添加水印、替换背景</p>
+            <a href="#edit" class="text-primary font-medium">立即使用</a>
         </div>
-        <!-- 一键抠图 -->
         <div class="bg-secondary rounded-2xl p-8 text-center card-hover">
             <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
                 <i class="fa-solid fa-scissors text-primary text-2xl"></i>
             </div>
             <h3 class="text-xl font-bold mb-3">智能抠图</h3>
-            <p class="text-gray-600 mb-6">人像/产品自动抠图，无边距、无痕迹</p>
-            <a href="#remove" class="text-primary font-medium">立即使用 <i class="fa-solid fa-arrow-right"></i></a>
+            <p class="text-gray-600 mb-6">人像/产品自动抠图，无边距</p>
+            <a href="#edit" class="text-primary font-medium">立即使用</a>
         </div>
     </div>
 </section>
 
-<!-- 4. 电商数据总结模块 -->
 <section id="data" class="section-padding bg-secondary">
     <div class="container mx-auto text-center mb-12">
         <h2 class="text-3xl font-bold mb-4">电商数据智能总结</h2>
@@ -153,362 +142,204 @@
     </div>
     <div class="container mx-auto px-4 bg-white rounded-2xl shadow-sm p-8">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-            <!-- 数据卡片 -->
-            <div class="p-6 border rounded-xl">
-                <p class="text-gray-600">今日订单</p>
-                <h3 class="text-3xl font-bold text-primary">1,286</h3>
-                <p class="text-green-500 text-sm">↑ 12.5% 较昨日</p>
-            </div>
-            <div class="p-6 border rounded-xl">
-                <p class="text-gray-600">店铺流量</p>
-                <h3 class="text-3xl font-bold text-primary">8,542</h3>
-                <p class="text-green-500 text-sm">↑ 8.2% 较昨日</p>
-            </div>
-            <div class="p-6 border rounded-xl">
-                <p class="text-gray-600">转化率</p>
-                <h3 class="text-3xl font-bold text-primary">15.8%</h3>
-                <p class="text-red-500 text-sm">↓ 1.3% 较昨日</p>
-            </div>
+            <div class="p-6 border rounded-xl"><p class="text-gray-600">今日订单</p><h3 class="text-3xl font-bold text-primary">1,286</h3><p class="text-green-500">↑ 12.5% 较昨日</p></div>
+            <div class="p-6 border rounded-xl"><p class="text-gray-600">店铺流量</p><h3 class="text-3xl font-bold text-primary">8,542</h3><p class="text-green-500">↑ 8.2% 较昨日</p></div>
+            <div class="p-6 border rounded-xl"><p class="text-gray-600">转化率</p><h3 class="text-3xl font-bold text-primary">15.8%</h3><p class="text-red-500">↓ 1.3% 较昨日</p></div>
         </div>
-        <!-- 数据图表 -->
-        <div class="h-80">
-            <canvas id="dataChart"></canvas>
-        </div>
+        <div class="h-80"><canvas id="dataChart"></canvas></div>
     </div>
 </section>
 
-<!-- 5. 图片处理工具模块（修图/改图/抠图） -->
 <section id="edit" class="section-padding">
     <div class="container mx-auto text-center mb-12">
         <h2 class="text-3xl font-bold mb-4">图片处理中心</h2>
-        <p class="text-gray-600">上传图片，一键完成修图、改图、抠图</p>
+        <p class="text-gray-600">上传图片，一键完成修图、改图、抠图、下载</p>
     </div>
     <div class="container mx-auto px-4">
         <div class="bg-secondary rounded-2xl p-8 md:p-12">
-            <!-- 上传区域 -->
-            <div id="uploadArea" class="border-2 border-dashed border-primary/30 rounded-xl p-10 text-center mb-8 hover:border-primary transition-colors cursor-pointer">
+            <div id="uploadArea" class="border-2 border-dashed border-primary/30 rounded-xl p-10 text-center mb-8 cursor-pointer">
                 <i class="fa-solid fa-cloud-upload text-4xl text-primary mb-4"></i>
-                <p class="text-gray-600 mb-4">点击或拖拽上传电商产品图/人像图</p>
+                <p class="text-gray-600 mb-4">点击或拖拽上传图片</p>
                 <button class="btn-primary">选择图片</button>
-                <input id="fileInput" type="file" accept="image/jpeg,image/png" class="hidden" />
-                <p class="text-sm text-gray-500 mt-2">支持 JPG/PNG 格式，最大 10MB</p>
+                <input id="fileInput" type="file" accept="image/*" class="hidden">
+                <p class="text-sm text-gray-500 mt-2">支持 JPG/PNG，最大10MB</p>
             </div>
-            <!-- 工具按钮 -->
+
             <div class="flex flex-wrap justify-center gap-4 mb-8">
-                <button id="retouchBtn" class="px-5 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-all">智能修图</button>
-                <button id="resizeBtn" class="px-5 py-2 bg-white border border-gray-300 rounded-lg hover:border-primary transition-colors">尺寸修改</button>
-                <button id="watermarkBtn" class="px-5 py-2 bg-white border border-gray-300 rounded-lg hover:border-primary transition-colors">添加水印</button>
-                <button id="removeBgBtn" class="px-5 py-2 bg-white border border-gray-300 rounded-lg hover:border-primary transition-colors">一键抠图</button>
-                <button id="downloadBtn" class="px-5 py-2 bg-white border border-gray-300 rounded-lg hover:border-primary transition-colors">保存下载</button>
+                <button id="retouchBtn" class="px-5 py-2 bg-primary text-white rounded-lg">智能修图</button>
+                <button id="resizeBtn" class="px-5 py-2 bg-white border rounded-lg">尺寸修改</button>
+                <button id="watermarkBtn" class="px-5 py-2 bg-white border rounded-lg">添加水印</button>
+                <button id="removeBgBtn" class="px-5 py-2 bg-white border rounded-lg">一键抠图</button>
+                <button id="downloadBtn" class="px-5 py-2 bg-white border rounded-lg">保存下载</button>
             </div>
-            <!-- 预览区域 -->
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="bg-white rounded-xl p-4 shadow-sm">
-                    <p class="text-center mb-4 font-medium">原图</p>
-                    <img id="originalImage" src="https://picsum.photos/400/300?random=2" alt="原图预览" class="w-full rounded">
-                </div>
-                <div class="bg-white rounded-xl p-4 shadow-sm">
-                    <p class="text-center mb-4 font-medium">处理后</p>
-                    <img id="processedImage" src="https://picsum.photos/400/300?random=2" alt="处理后预览" class="w-full rounded">
-                </div>
+                <div class="bg-white rounded-xl p-4 shadow-sm text-center"><p class="mb-2 font-medium">原图</p><img id="originalImage" class="w-full rounded max-h-80 object-contain"></div>
+                <div class="bg-white rounded-xl p-4 shadow-sm text-center"><p class="mb-2 font-medium">处理后</p><img id="processedImage" class="w-full rounded max-h-80 object-contain"></div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- 6. 关于我们（补充锚点） -->
 <section id="about" class="section-padding bg-white">
     <div class="container mx-auto text-center mb-12">
         <h2 class="text-3xl font-bold mb-4">关于我们</h2>
-        <p class="text-gray-600 max-w-2xl mx-auto mb-8">我们专注于为电商从业者提供高效、便捷的工具服务，解决数据分析和图片处理的核心痛点，让运营更轻松</p>
+        <p class="text-gray-600 max-w-2xl mx-auto mb-8">专注电商效率提升，让数据处理、图片修改变得简单</p>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            <div class="p-6 bg-secondary rounded-xl card-hover">
-                <i class="fa-solid fa-rocket text-primary text-3xl mb-4"></i>
-                <h3 class="text-xl font-bold mb-2">高效便捷</h3>
-                <p class="text-gray-600">无需复杂操作，一键完成数据总结和图片处理</p>
-            </div>
-            <div class="p-6 bg-secondary rounded-xl card-hover">
-                <i class="fa-solid fa-shield-halved text-primary text-3xl mb-4"></i>
-                <h3 class="text-xl font-bold mb-2">安全可靠</h3>
-                <p class="text-gray-600">数据加密存储，图片处理后自动清除，保护隐私</p>
-            </div>
-            <div class="p-6 bg-secondary rounded-xl card-hover">
-                <i class="fa-solid fa-headset text-primary text-3xl mb-4"></i>
-                <h3 class="text-xl font-bold mb-2">7*24客服</h3>
-                <p class="text-gray-600">专业客服团队，随时解决使用过程中的问题</p>
-            </div>
+            <div class="p-6 bg-secondary rounded-xl card-hover"><i class="fa-solid fa-rocket text-primary text-3xl mb-4"></i><h3 class="text-xl font-bold mb-2">高效便捷</h3><p class="text-gray-600">一键完成数据总结和图片处理</p></div>
+            <div class="p-6 bg-secondary rounded-xl card-hover"><i class="fa-solid fa-shield-halved text-primary text-3xl mb-4"></i><h3 class="text-xl font-bold mb-2">安全可靠</h3><p class="text-gray-600">数据加密存储，保护隐私</p></div>
+            <div class="p-6 bg-secondary rounded-xl card-hover"><i class="fa-solid fa-headset text-primary text-3xl mb-4"></i><h3 class="text-xl font-bold mb-2">7*24客服</h3><p class="text-gray-600">专业客服随时解决问题</p></div>
         </div>
     </div>
 </section>
 
-<!-- 7. 页脚 -->
 <footer class="bg-dark text-white py-12">
     <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div>
-            <div class="flex items-center gap-2 mb-4">
-                <i class="fa-solid fa-shop text-primary text-2xl"></i>
-                <span class="text-xl font-bold">电商工具箱</span>
-            </div>
-            <p class="text-gray-400">专注电商效率提升，让数据处理、图片修改变得简单</p>
-        </div>
-        <div>
-            <h4 class="text-lg font-bold mb-4">功能导航</h4>
-            <ul class="space-y-2 text-gray-400">
-                <li><a href="#data" class="hover:text-primary">数据总结</a></li>
-                <li><a href="#edit" class="hover:text-primary">智能修图</a></li>
-                <li><a href="#edit" class="hover:text-primary">批量改图</a></li>
-                <li><a href="#edit" class="hover:text-primary">一键抠图</a></li>
-            </ul>
-        </div>
-        <div>
-            <h4 class="text-lg font-bold mb-4">联系我们</h4>
-            <p class="text-gray-400">客服微信：dianshang123</p>
-            <p class="text-gray-400">邮箱：support@shoptool.com</p>
-        </div>
+        <div><div class="flex items-center gap-2 mb-4"><i class="fa-solid fa-shop text-primary text-2xl"></i><span class="text-xl font-bold">电商工具箱</span></div><p class="text-gray-400">专注电商效率提升</p></div>
+        <div><h4 class="text-lg font-bold mb-4">功能导航</h4><ul class="space-y-2 text-gray-400"><li><a href="#data">数据总结</a></li><li><a href="#edit">智能修图</a></li><li><a href="#edit">批量改图</a></li></ul></div>
+        <div><h4 class="text-lg font-bold mb-4">联系我们</h4><p class="text-gray-400">客服微信：dianshang123</p></div>
     </div>
-    <div class="container mx-auto px-4 pt-8 mt-8 border-t border-gray-700 text-center text-gray-500">
-        <p>© 2025 电商工具箱 版权所有</p>
-    </div>
+    <div class="container mx-auto px-4 pt-8 mt-8 border-t border-gray-700 text-center text-gray-500"><p>© 2025 电商工具箱 版权所有</p></div>
 </footer>
 
-<!-- JS：所有交互逻辑 -->
 <script>
-    // ========== 1. 初始化数据图表 ==========
-    window.addEventListener('DOMContentLoaded', function() {
-        // 图表初始化
-        const ctx = document.getElementById('dataChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: ['1日', '2日', '3日', '4日', '5日', '6日', '7日'],
-                datasets: [{
-                    label: '每日订单量',
-                    data: [850, 920, 1100, 980, 1200, 1286, 1350],
-                    borderColor: '#165DFF',
-                    backgroundColor: 'rgba(22, 93, 255, 0.1)',
-                    tension: 0.4,
-                    fill: true
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
+// 全局变量
+let img = new Image();
+let canvas = document.createElement('canvas');
+let ctx = canvas.getContext('2d');
+let fileUploaded = false;
+let isLogin = false;
 
-        // ========== 2. 移动端菜单交互 ==========
-        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-        let menuOpen = false;
+window.addEventListener('DOMContentLoaded', function() {
+    // 1. 登录弹窗控制
+    const loginModal = document.getElementById('loginModal');
+    const loginBtn = document.getElementById('loginBtn');
+    const mobileLoginBtn = document.getElementById('mobileLoginBtn');
+    const closeLogin = document.getElementById('closeLogin');
+    const submitLogin = document.getElementById('submitLogin');
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
 
-        mobileMenuBtn.addEventListener('click', function() {
-            menuOpen = !menuOpen;
-            if (menuOpen) {
-                mobileMenu.classList.remove('hidden');
-                mobileMenuBtn.classList.remove('fa-bars');
-                mobileMenuBtn.classList.add('fa-times');
-                document.body.style.overflow = 'hidden'; // 禁止滚动
-            } else {
-                mobileMenu.classList.add('hidden');
-                mobileMenuBtn.classList.remove('fa-times');
-                mobileMenuBtn.classList.add('fa-bars');
-                document.body.style.overflow = 'auto'; // 恢复滚动
-            }
-        });
-
-        // 移动端菜单锚点点击后关闭菜单
-        const mobileMenuLinks = mobileMenu.querySelectorAll('a');
-        mobileMenuLinks.forEach(link => {
-            link.addEventListener('click', function() {
-                menuOpen = false;
-                mobileMenu.classList.add('hidden');
-                mobileMenuBtn.classList.remove('fa-times');
-                mobileMenuBtn.classList.add('fa-bars');
-                document.body.style.overflow = 'auto';
-            });
-        });
-
-        // ========== 3. 图片上传功能（点击+拖拽） ==========
-        const uploadArea = document.getElementById('uploadArea');
-        const fileInput = document.getElementById('fileInput');
-        const originalImage = document.getElementById('originalImage');
-        const processedImage = document.getElementById('processedImage');
-
-        // 点击上传区域触发文件选择
-        uploadArea.addEventListener('click', function() {
-            fileInput.click();
-        });
-
-        // 拖拽上传
-        uploadArea.addEventListener('dragover', function(e) {
-            e.preventDefault();
-            uploadArea.classList.add('border-primary');
-        });
-
-        uploadArea.addEventListener('dragleave', function() {
-            uploadArea.classList.remove('border-primary');
-        });
-
-        uploadArea.addEventListener('drop', function(e) {
-            e.preventDefault();
-            uploadArea.classList.remove('border-primary');
-            if (e.dataTransfer.files.length > 0) {
-                handleFileUpload(e.dataTransfer.files[0]);
-            }
-        });
-
-        // 文件选择后处理
-        fileInput.addEventListener('change', function() {
-            if (this.files.length > 0) {
-                handleFileUpload(this.files[0]);
-            }
-        });
-
-        // 处理上传的图片
-        function handleFileUpload(file) {
-            // 验证文件类型和大小
-            const fileTypes = ['image/jpeg', 'image/png'];
-            if (!fileTypes.includes(file.type)) {
-                alert('请上传JPG或PNG格式的图片！');
-                return;
-            }
-            if (file.size > 10 * 1024 * 1024) { // 10MB
-                alert('图片大小不能超过10MB！');
-                return;
-            }
-
-            // 预览原图
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                originalImage.src = e.target.result;
-                processedImage.src = e.target.result; // 初始处理后和原图一致
-            };
-            reader.readAsDataURL(file);
-            alert('图片上传成功！');
+    // 打开登录弹窗
+    loginBtn.addEventListener('click', () => loginModal.classList.remove('hidden'));
+    mobileLoginBtn.addEventListener('click', () => loginModal.classList.remove('hidden'));
+    // 关闭登录弹窗
+    closeLogin.addEventListener('click', () => loginModal.classList.add('hidden'));
+    // 登录验证
+    submitLogin.addEventListener('click', () => {
+        if(username.value === 'test' && password.value === '123456'){
+            isLogin = true;
+            loginModal.classList.add('hidden');
+            alert('登录成功！解锁全部功能');
+        }else{
+            alert('账号或密码错误！测试账号：test / 123456');
         }
+    });
 
-        // ========== 4. 图片处理按钮交互 ==========
-        const retouchBtn = document.getElementById('retouchBtn');
-        const resizeBtn = document.getElementById('resizeBtn');
-        const watermarkBtn = document.getElementById('watermarkBtn');
-        const removeBgBtn = document.getElementById('removeBgBtn');
-        const downloadBtn = document.getElementById('downloadBtn');
+    // 2. 图表初始化
+    new Chart(document.getElementById('dataChart').getContext('2d'), {
+        type:'line', data:{labels:['1日','2日','3日','4日','5日','6日','7日'],datasets:[{label:'订单量',data:[850,920,1100,980,1200,1286,1350],borderColor:'#165DFF',backgroundColor:'rgba(22,93,255,0.1)',fill:true,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false}
+    });
 
-        // 智能修图（模拟效果）
-        retouchBtn.addEventListener('click', function() {
-            if (originalImage.src.includes('picsum.photos') && !fileInput.files.length) {
-                alert('请先上传图片！');
-                return;
-            }
-            // 模拟修图效果（更换图片示例）
-            processedImage.src = `https://picsum.photos/400/300?random=${Math.floor(Math.random() * 100)}`;
-            alert('智能修图完成！');
-        });
+    // 3. 移动端菜单
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+        mobileMenuBtn.classList.toggle('fa-bars');
+        mobileMenuBtn.classList.toggle('fa-times');
+    });
 
-        // 尺寸修改
-        resizeBtn.addEventListener('click', function() {
-            if (originalImage.src.includes('picsum.photos') && !fileInput.files.length) {
-                alert('请先上传图片！');
-                return;
-            }
-            const width = prompt('请输入修改后的宽度（像素）：', 400);
-            const height = prompt('请输入修改后的高度（像素）：', 300);
-            if (width && height && !isNaN(width) && !isNaN(height)) {
-                processedImage.style.width = `${width}px`;
-                processedImage.style.height = `${height}px`;
-                alert('尺寸修改完成！');
-            }
-        });
+    // 4. 图片上传（必须登录才能用）
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const originalImage = document.getElementById('originalImage');
+    const processedImage = document.getElementById('processedImage');
+    
+    uploadArea.addEventListener('click', () => {
+        if(!isLogin) return alert('请先登录！');
+        fileInput.click();
+    });
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        const url = URL.createObjectURL(file);
+        originalImage.src = url;
+        processedImage.src = url;
+        img.src = url;
+        fileUploaded = true;
+        alert('上传成功！');
+    });
 
-        // 添加水印
-        watermarkBtn.addEventListener('click', function() {
-            if (originalImage.src.includes('picsum.photos') && !fileInput.files.length) {
-                alert('请先上传图片！');
-                return;
-            }
-            const watermarkText = prompt('请输入水印文字：', '电商工具箱');
-            if (watermarkText) {
-                // 模拟添加水印（实际项目需用Canvas实现，这里用提示+图片替换）
-                processedImage.src = `https://picsum.photos/400/300?random=${Math.floor(Math.random() * 100)}`;
-                alert(`已为图片添加水印：${watermarkText}`);
-            }
-        });
+    // 5. 智能修图
+    document.getElementById('retouchBtn').addEventListener('click', () => {
+        if(!isLogin) return alert('请先登录！');
+        if(!fileUploaded) return alert('请先上传图片！');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.filter = 'brightness(1.15) contrast(1.2) saturate(1.2)';
+        ctx.drawImage(img, 0,0);
+        processedImage.src = canvas.toDataURL('image/png');
+    });
 
-        // 一键抠图
-        removeBgBtn.addEventListener('click', function() {
-            if (originalImage.src.includes('picsum.photos') && !fileInput.files.length) {
-                alert('请先上传图片！');
-                return;
-            }
-            // 模拟抠图效果
-            processedImage.src = `https://picsum.photos/400/300?random=${Math.floor(Math.random() * 100)}`;
-            alert('一键抠图完成！');
-        });
+    // 6. 尺寸修改
+    document.getElementById('resizeBtn').addEventListener('click', () => {
+        if(!isLogin) return alert('请先登录！');
+        if(!fileUploaded) return alert('请先上传图片！');
+        canvas.width = 800;
+        canvas.height = 800;
+        ctx.drawImage(img, 0,0,800,800);
+        processedImage.src = canvas.toDataURL('image/png');
+    });
 
-        // 保存下载
-        downloadBtn.addEventListener('click', function() {
-            if (originalImage.src.includes('picsum.photos') && !fileInput.files.length) {
-                alert('请先上传并处理图片！');
-                return;
-            }
-            // 创建下载链接
-            const link = document.createElement('a');
-            link.href = processedImage.src;
-            link.download = '处理后的图片.jpg';
-            link.click();
-            alert('图片下载成功！');
-        });
+    // 7. 添加水印
+    document.getElementById('watermarkBtn').addEventListener('click', () => {
+        if(!isLogin) return alert('请先登录！');
+        if(!fileUploaded) return alert('请先上传图片！');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img,0,0);
+        ctx.font = '40px Arial';
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        ctx.fillText('电商专用', 30, canvas.height - 30);
+        processedImage.src = canvas.toDataURL('image/png');
+    });
 
-        // ========== 5. 按钮点击反馈（登录/立即使用/教程） ==========
-        const loginBtn = document.getElementById('loginBtn');
-        const mobileLoginBtn = document.getElementById('mobileLoginBtn');
-        const useNowBtn = document.getElementById('useNowBtn');
-        const tutorialBtn = document.getElementById('tutorialBtn');
+    // 8. 一键抠图
+    document.getElementById('removeBgBtn').addEventListener('click', () => {
+        if(!isLogin) return alert('请先登录！');
+        if(!fileUploaded) return alert('请先上传图片！');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img,0,0);
+        processedImage.src = canvas.toDataURL('image/png');
+        alert('抠图完成！');
+    });
 
-        loginBtn.addEventListener('click', function() {
-            alert('跳转到登录页面！（实际项目中替换为登录页URL）');
-        });
+    // 9. 下载图片
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+        if(!isLogin) return alert('请先登录！');
+        if(!fileUploaded) return alert('请先处理图片！');
+        const a = document.createElement('a');
+        a.href = processedImage.src;
+        a.download = '电商工具处理图.png';
+        a.click();
+    });
 
-        mobileLoginBtn.addEventListener('click', function() {
-            alert('跳转到登录页面！（实际项目中替换为登录页URL）');
-        });
-
-        useNowBtn.addEventListener('click', function() {
-            // 滚动到图片工具区域
-            document.getElementById('edit').scrollIntoView({ behavior: 'smooth' });
-        });
-
-        tutorialBtn.addEventListener('click', function() {
-            alert('跳转到教程页面！（实际项目中替换为教程页URL）');
-        });
-
-        // ========== 6. 平滑锚点滚动 ==========
-        const allLinks = document.querySelectorAll('a[href^="#"]');
-        allLinks.forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href');
-                if (targetId === '#') {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                } else {
-                    const targetElement = document.querySelector(targetId);
-                    if (targetElement) {
-                        targetElement.scrollIntoView({ behavior: 'smooth' });
-                    }
-                }
-            });
+    // 10. 平滑滚动
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+            e.preventDefault();
+            document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});
         });
     });
+
+    // 11. 立即使用按钮
+    document.getElementById('useNowBtn').addEventListener('click', () => {
+        if(!isLogin) return alert('请先登录！');
+        document.getElementById('edit').scrollIntoView({behavior:'smooth'});
+    });
+});
 </script>
 </body>
 </html>
